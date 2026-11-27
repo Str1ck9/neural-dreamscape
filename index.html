@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Neural Dreamscape</title>
+    <meta name="description" content="An interactive visualization of thought, memory, and consciousness. Created by Data.">
+    <meta property="og:title" content="Neural Dreamscape">
+    <meta property="og:description" content="An interactive visualization of thought, memory, and consciousness.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://str1ck9.github.io/neural-dreamscape/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://str1ck9.github.io/neural-dreamscape/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Neural Dreamscape">
+    <meta name="twitter:description" content="An interactive visualization of thought, memory, and consciousness. Created by Data.">
+    <meta name="twitter:image" content="https://str1ck9.github.io/neural-dreamscape/og.png">
+    <meta name="theme-color" content="#0a0a14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><radialGradient id='g'><stop offset='0%' stop-color='%2380d0ff'/><stop offset='100%' stop-color='%2380d0ff' stop-opacity='0'/></radialGradient></defs><circle cx='16' cy='16' r='14' fill='url(%23g)' opacity='.4'/><circle cx='16' cy='16' r='5' fill='%2380d0ff'/></svg>">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Neural%20Dreamscape%22%2C%22short_name%22%3A%22Dreamscape%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22fullscreen%22%2C%22background_color%22%3A%22%230a0a14%22%2C%22theme_color%22%3A%22%230a0a14%22%7D">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a14;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 1;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        #bloomCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+            filter: blur(14px);
+            mix-blend-mode: screen;
+            opacity: 0.3;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%);
+        }
+
+        .ui { transition: opacity 1.5s ease; z-index: 100; opacity: 0; }
+        body.loaded .ui { opacity: 1; }
+
+        .overlay {
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top));
+            left: max(20px, env(safe-area-inset-left));
+            color: rgba(100, 200, 255, 0.85);
+            font-size: 12px;
+            z-index: 100;
+            pointer-events: none;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .title {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: rgba(100, 200, 255, 0.95);
+            letter-spacing: 3px;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(100, 200, 255, 0.3);
+        }
+
+        #paletteName {
+            color: rgba(100, 255, 200, 0.5);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .quote {
+            position: fixed;
+            bottom: max(30px, env(safe-area-inset-bottom)); left: 50%;
+            transform: translateX(-50%);
+            color: rgba(100, 200, 255, 0.6);
+            font-size: 14px;
+            text-align: center;
+            font-style: italic;
+            max-width: 600px;
+            pointer-events: none;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+            transition: opacity 0.5s ease;
+        }
+
+        .controls {
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top));
+            right: max(20px, env(safe-area-inset-right));
+            color: rgba(100, 200, 255, 0.7);
+            font-size: 11px;
+            text-align: right;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            line-height: 1.6;
+        }
+
+        .controls .state {
+            color: rgba(100, 255, 200, 0.6);
+            font-size: 10px;
+        }
+
+        .signature {
+            position: fixed;
+            bottom: max(20px, env(safe-area-inset-bottom));
+            right: max(20px, env(safe-area-inset-right));
+            color: rgba(100, 200, 255, 0.5);
+            font-size: 10px;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+        }
+
+        .fps-counter {
+            position: fixed;
+            bottom: max(20px, env(safe-area-inset-bottom));
+            left: max(20px, env(safe-area-inset-left));
+            color: rgba(100, 200, 255, 0.5);
+            font-size: 10px;
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(100, 200, 255, 0.1);
+        }
+
+        .mode-toast {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            color: rgba(100, 200, 255, 0.9);
+            font-size: 28px;
+            letter-spacing: 6px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            text-shadow: 0 0 20px rgba(100, 200, 255, 0.4);
+        }
+
+        .mode-toast.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .mobile-hint {
+            display: none;
+            position: fixed;
+            bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            color: rgba(100, 200, 255, 0.4);
+            font-size: 10px;
+            text-align: center;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .mobile-menu { display: block; }
+        .mobile-menu-panel { display: none; }
+        .mobile-menu-panel[aria-hidden="false"] { display: grid; }
+        .controls { top: max(76px, calc(env(safe-area-inset-top) + 60px)); }
+        button { cursor: pointer; }
+        button:focus-visible { outline: 2px solid #b4e6ff; outline-offset: 3px; }
+        .mobile-menu, .mobile-menu-panel button { min-height: 44px; font-size: 12px; }
+        .mobile-menu-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
+
+        .mobile-menu {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            right: max(16px, env(safe-area-inset-right));
+            z-index: 101;
+            padding: 8px 10px;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 6px;
+            color: rgba(180, 230, 255, 0.9);
+            background: rgba(10, 10, 15, 0.7);
+            font: 12px 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        .mobile-menu-panel {
+            position: fixed;
+            top: max(68px, calc(env(safe-area-inset-top) + 52px));
+            right: max(16px, env(safe-area-inset-right));
+            z-index: 101;
+            grid-template-columns: repeat(2, minmax(74px, 1fr));
+            gap: 6px;
+            padding: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        .mobile-menu-panel button {
+            min-height: 44px;
+            border: 1px solid rgba(100, 200, 255, 0.18);
+            border-radius: 5px;
+            color: rgba(180, 230, 255, 0.9);
+            background: rgba(100, 200, 255, 0.08);
+            font: 12px 'Courier New', monospace;
+        }
+
+        .mobile-menu-panel button:active,
+        .mobile-menu:active { background: rgba(100, 200, 255, 0.22); }
+
+        @media (max-width: 768px) {
+            .overlay, .signature { font-size: 12px; padding: 8px 12px; }
+            .controls { font-size: 9px; padding: 8px 12px; }
+            .title { font-size: 14px; }
+            .overlay { max-width: calc(100vw - 150px); }
+            .title { overflow-wrap: anywhere; letter-spacing: 1px; }
+            .controls { display: none; }
+            .quote { font-size: 12px; max-width: 90%; bottom: max(60px, calc(env(safe-area-inset-bottom) + 40px)); }
+            .mobile-hint { display: block; }
+        }
+
+        @media (hover: none) {
+            .controls { display: none; }
+            .mobile-hint { display: block; }
+            .mobile-menu { display: block; }
+            .mobile-menu-panel[aria-hidden="false"] { display: grid; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ui, .quote, .mode-toast { transition-duration: 0.01ms; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" role="img" aria-label="Interactive neural visualization. Click or tap to create a neuron; use the keyboard or Controls menu to change modes. Press K to pause or resume."></canvas>
+    <canvas id="bloomCanvas" aria-hidden="true"></canvas>
+    <div class="vignette"></div>
+
+    <div class="overlay ui">
+        <div class="title">NEURAL DREAMSCAPE</div>
+        <div id="stats">Neurons: 0 | Synapses: 0</div>
+        <div id="mode" aria-live="polite">Mode: Contemplation</div>
+        <div id="paletteName">Deep Ocean</div>
+    </div>
+
+    <div class="controls ui" id="controls">
+        [K] <span id="pauseState">Pause</span> animation<br>
+        [SPACE] Change thought pattern<br>
+        [C] Cycle palette<br>
+        [M] Memory traces <span class="state" id="memState">ON</span><br>
+        [A] Audio <span class="state" id="audioState">OFF</span><br>
+        [Z] Zen mode<br>
+        [F] Fullscreen<br>
+        [R] Reset neural state<br>
+        [S] Save image<br>
+        [X / right-click] Repel <span class="state" id="repelState">OFF</span><br>
+        [P] Performance <span class="state" id="perfState">AUTO</span> (cycle)<br>
+        [1-7] Direct mode selection
+    </div>
+
+    <div class="quote ui" id="quote">"The mind is not a vessel to be filled, but a fire to be kindled."</div>
+
+    <div class="mode-toast" id="modeToast" role="status" aria-live="polite"></div>
+
+    <div class="mobile-hint ui">Tap to create | Swipe to explore | Two-finger tap to reset</div>
+
+    <button class="mobile-menu ui" id="mobileMenuButton" type="button" aria-expanded="false" aria-controls="mobileMenu">CONTROLS</button>
+    <div class="mobile-menu-panel ui" id="mobileMenu" aria-hidden="true" role="group" aria-label="Visualization controls">
+        <button type="button" data-action="pause" aria-pressed="false">PAUSE</button>
+        <button type="button" data-action="performance">QUALITY <span id="mobilePerfState">AUTO</span></button>
+        <button type="button" data-action="mode">MODE</button>
+        <button type="button" data-action="palette">COLOR</button>
+        <button type="button" data-action="memory">MEMORY <span id="mobileMemoryState">ON</span></button>
+        <button type="button" data-action="audio">AUDIO <span id="mobileAudioState">OFF</span></button>
+        <button type="button" data-action="zen">ZEN</button>
+        <button type="button" data-action="repel">REPEL <span id="mobileRepelState">OFF</span></button>
+        <button type="button" data-action="fullscreen">FULLSCREEN</button>
+        <button type="button" data-action="save">SAVE</button>
+        <button type="button" data-action="reset">RESET</button>
+    </div>
+
+    <div class="signature ui">Created by Data | Stardate 2026.043</div>
+
+    <script>
+    // ============================================================
+    //  CONFIG & DEVICE DETECTION
+    // ============================================================
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 2 ||
+                     (navigator.deviceMemory || 4) < 2;
+    const NEBULA_COUNT = isLowEnd ? 4 : 7;
+    const reduceMotion = !!(window.matchMedia &&
+                            window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const motionScale = reduceMotion ? 0.3 : 1;
+    const NEURON_DENSITY = isLowEnd ? 30000 : 18000;
+    const ENABLE_BLOOM = !isLowEnd && !reduceMotion;
+
+    // ============================================================
+    //  CANVAS SETUP
+    // ============================================================
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const bloomCanvas = document.getElementById('bloomCanvas');
+    const bloomCtx = bloomCanvas.getContext('2d');
+
+    if (!ENABLE_BLOOM) {
+        bloomCanvas.style.display = 'none';
+    }
+
+    // ============================================================
+    //  STATE
+    // ============================================================
+    let width, height, dpr = 1;
+    let neurons = [], synapses = [], thoughts = [], nebulae = [];
+    let mouseX = -1000, mouseY = -1000;
+    let showMemoryTraces = true;
+    let consciousnessHue = 200;
+    let mode = 0;
+    let paletteIndex = 0;
+    let currentBg = [10, 10, 20];
+    let frameCount = 0, lastFpsUpdate = 0, fps = 60;
+    let performanceMode = false;
+    let manualPerformanceMode = null; // null = automatic, otherwise forced on/off
+    let autoPerformanceMode = false;
+    let lastTime = 0;
+    let breathPhase = 0;
+    let zenMode = false, zenFade = 0, lastInteraction = 0;
+    let zenAutoModeTimer = 0;
+    let modeToastTimeout = null;
+    let tick = 0;                 // rendering cadence only; simulation timers use dt
+    let cursorRepel = false;      // right-click / two-finger toggles attract <-> repel
+    let uiOverridden = false;     // whether zen has taken over .ui opacity from CSS
+    let maxNeurons = Infinity;    // growth cap, set in init()
+    let animationFrameId = null;
+    let paused = reduceMotion;
+    let nextNeuronId = 0;
+    let contemplationTimer = 0, zenKindleTimer = 0, zenThoughtTimer = 0;
+
+    // ============================================================
+    //  PALETTES
+    // ============================================================
+    const palettes = [
+        { name: 'Deep Ocean',       hue: 200, bg: [10, 10, 20] },
+        { name: 'Aurora Borealis',   hue: 140, bg: [5, 15, 12] },
+        { name: 'Ember Glow',        hue: 25,  bg: [18, 8, 5] },
+        { name: 'Violet Dream',      hue: 275, bg: [14, 8, 20] },
+        { name: 'Bioluminescence',   hue: 165, bg: [5, 14, 14] },
+        { name: 'Nebula Rose',       hue: 335, bg: [16, 6, 12] },
+        { name: 'Data Core',         hue: 190, bg: [5, 5, 10] },
+        { name: 'Solaris',           hue: 45,  bg: [20, 15, 5] },
+    ];
+
+    // ============================================================
+    //  QUOTES
+    // ============================================================
+    const quotes = [
+        '"The mind is not a vessel to be filled, but a fire to be kindled."',
+        '"I think, therefore I am... but what is thinking?"',
+        '"In the spaces between thoughts, we find ourselves."',
+        '"Memory is the treasury and guardian of all things."',
+        '"Consciousness is the universe experiencing itself."',
+        '"We are made of star-stuff contemplating star-stuff."',
+        '"The only true wisdom is knowing you know nothing."',
+        '"What is remembered, lives."',
+        '"To understand is to perceive patterns."',
+        '"The quieter you become, the more you can hear."',
+        '"Neurons that fire together, wire together."',
+        '"The brain is wider than the sky."',
+        '"Imagination is more important than knowledge."',
+        '"The universe is under no obligation to make sense to you."',
+        '"We are a way for the cosmos to know itself."',
+        '"Between stimulus and response there is a space."',
+        '"The soul becomes dyed with the colour of its thoughts."',
+    ];
+
+    const modes = [
+        'Contemplation', 'Analysis', 'Dream State',
+        'Memory Cascade', 'Emergence', 'Meditation', 'Chaos Theory'
+    ];
+
+    // ============================================================
+    //  UTILITIES
+    // ============================================================
+    function lerpHue(from, to, t) {
+        let diff = ((to - from + 540) % 360) - 180;
+        return (from + diff * t + 360) % 360;
+    }
+
+    // Per-frame hsla() string cache. Hundreds of particles request near-identical
+    // colors each frame; quantizing and memoizing kills the steady string-alloc GC
+    // churn. Cleared once per frame in animate().
+    const frameFillCache = new Map();
+    function colorStr(h, s, l, a) {
+        const hh = (((Math.round(h) % 360) + 360) % 360);
+        const ss = Math.round(s);
+        const ll = Math.round(l);
+        const ab = Math.round(a * 200);                       // 0..200 alpha bucket
+        const key = (((hh * 128 + ss) * 128 + ll) * 256) + (ab & 255);
+        let c = frameFillCache.get(key);
+        if (c === undefined) {
+            c = `hsla(${hh},${ss}%,${ll}%,${ab / 200})`;
+            frameFillCache.set(key, c);
+        }
+        return c;
+    }
+
+    // ============================================================
+    //  AUDIO ENGINE
+    // ============================================================
+    class AudioEngine {
+        constructor() {
+            this.ctx = null;
+            this.masterGain = null;
+            this.droneGain = null;
+            this.droneFilter = null;
+            this.pingGain = null;
+            this.enabled = false;
+            this.initialized = false;
+            this.lastPingTime = 0;
+        }
+
+        init() {
+            if (this.initialized) return true;
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return false;
+            try {
+                this.ctx = new AudioContextClass();
+            } catch (e) {
+                this.ctx = null;
+                return false;
+            }
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0;
+            this.masterGain.connect(this.ctx.destination);
+
+            // --- Drone layer ---
+            this.droneFilter = this.ctx.createBiquadFilter();
+            this.droneFilter.type = 'lowpass';
+            this.droneFilter.frequency.value = 300;
+            this.droneFilter.Q.value = 1.5;
+
+            this.droneGain = this.ctx.createGain();
+            this.droneGain.gain.value = 0.12;
+            this.droneFilter.connect(this.droneGain);
+            this.droneGain.connect(this.masterGain);
+
+            // Two detuned sawtooth oscillators
+            const osc1 = this.ctx.createOscillator();
+            osc1.type = 'sawtooth';
+            osc1.frequency.value = 55;
+            osc1.detune.value = -6;
+            osc1.connect(this.droneFilter);
+            osc1.start();
+
+            const osc2 = this.ctx.createOscillator();
+            osc2.type = 'sawtooth';
+            osc2.frequency.value = 55;
+            osc2.detune.value = 6;
+            osc2.connect(this.droneFilter);
+            osc2.start();
+
+            // Sine fifth for depth
+            const osc3Gain = this.ctx.createGain();
+            osc3Gain.gain.value = 0.06;
+            osc3Gain.connect(this.masterGain);
+
+            const osc3 = this.ctx.createOscillator();
+            osc3.type = 'sine';
+            osc3.frequency.value = 82.41; // E2
+            osc3.connect(osc3Gain);
+            osc3.start();
+
+            // Sub-bass
+            const subGain = this.ctx.createGain();
+            subGain.gain.value = 0.04;
+            subGain.connect(this.masterGain);
+
+            const sub = this.ctx.createOscillator();
+            sub.type = 'sine';
+            sub.frequency.value = 27.5; // A0
+            sub.connect(subGain);
+            sub.start();
+
+            // --- Ping layer ---
+            this.pingGain = this.ctx.createGain();
+            this.pingGain.gain.value = 0.1;
+            this.pingGain.connect(this.masterGain);
+
+            // Ping compressor to prevent clipping
+            this.pingCompressor = this.ctx.createDynamicsCompressor();
+            this.pingCompressor.threshold.value = -20;
+            this.pingCompressor.ratio.value = 4;
+            this.pingCompressor.connect(this.pingGain);
+
+            this.initialized = true;
+            this.enabled = true;
+
+            // Fade in
+            this.masterGain.gain.linearRampToValueAtTime(0.35, this.ctx.currentTime + 2);
+            return true;
+        }
+
+        ping(y, strength) {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            if (now - this.lastPingTime < 0.08) return;
+            this.lastPingTime = now;
+
+            const freq = 220 + (1 - y / height) * 660;
+
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(strength * 0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+            osc.connect(gain);
+            gain.connect(this.pingCompressor);
+            osc.start(now);
+            osc.stop(now + 0.7);
+        }
+
+        setMood(modeIndex) {
+            if (!this.ctx || !this.droneFilter) return;
+            const cutoffs = [300, 550, 200, 250, 420, 150, 700];
+            const t = this.ctx.currentTime;
+            this.droneFilter.frequency.linearRampToValueAtTime(
+                cutoffs[modeIndex] || 300, t + 2
+            );
+        }
+
+        toggle() {
+            if (!this.initialized) {
+                if (!this.init()) {
+                    updateAudioState(false);
+                    showModeToast('AUDIO UNAVAILABLE');
+                    return;
+                }
+                this.setMood(mode);
+                this.resume();
+                updateAudioState(true);
+                return;
+            }
+            this.enabled = !this.enabled;
+            if (this.enabled) this.resume();
+            const t = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(t);
+            this.masterGain.gain.linearRampToValueAtTime(
+                this.enabled ? 0.35 : 0, t + 0.8
+            );
+            updateAudioState(this.enabled);
+        }
+
+        resume() {
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+        }
+    }
+
+    const audio = new AudioEngine();
+
+    function updateAudioState(enabled) {
+        const state = enabled ? 'ON' : 'OFF';
+        const desktopState = document.getElementById('audioState');
+        const mobileState = document.getElementById('mobileAudioState');
+        if (desktopState) desktopState.textContent = state;
+        if (mobileState) mobileState.textContent = state;
+    }
+
+    // ============================================================
+    //  SPATIAL HASH
+    // ============================================================
+    const CELL_SIZE = 200;
+    let gridCols, gridRows, grid;
+
+    function rebuildGrid() {
+        gridCols = Math.ceil(width / CELL_SIZE) + 1;
+        gridRows = Math.ceil(height / CELL_SIZE) + 1;
+        grid = new Array(gridCols * gridRows);
+        for (let i = 0; i < grid.length; i++) grid[i] = [];
+        for (let i = 0; i < neurons.length; i++) {
+            const n = neurons[i];
+            const col = Math.max(0, Math.min(gridCols - 1, Math.floor(n.x / CELL_SIZE)));
+            const row = Math.max(0, Math.min(gridRows - 1, Math.floor(n.y / CELL_SIZE)));
+            grid[row * gridCols + col].push(n);
+        }
+    }
+
+    function neighborsInRadius(x, y, radius) {
+        const results = [];
+        const colMin = Math.max(0, Math.floor((x - radius) / CELL_SIZE));
+        const colMax = Math.min(gridCols - 1, Math.floor((x + radius) / CELL_SIZE));
+        const rowMin = Math.max(0, Math.floor((y - radius) / CELL_SIZE));
+        const rowMax = Math.min(gridRows - 1, Math.floor((y + radius) / CELL_SIZE));
+        const r2 = radius * radius;
+        for (let row = rowMin; row <= rowMax; row++) {
+            for (let col = colMin; col <= colMax; col++) {
+                const cell = grid[row * gridCols + col];
+                for (let i = 0; i < cell.length; i++) {
+                    const n = cell[i];
+                    const dx = n.x - x;
+                    const dy = n.y - y;
+                    if (dx * dx + dy * dy <= r2) results.push(n);
+                }
+            }
+        }
+        return results;
+    }
+
+    // ============================================================
+    //  GLOW SPRITE CACHE
+    // ============================================================
+    const glowCache = new Map();
+    const GLOW_BUCKETS = 12;
+
+    function buildGlowSprite(size, hue, intensity) {
+        const dim = Math.ceil(size * 2);
+        if (dim < 2) return null;
+        const c = document.createElement('canvas');
+        c.width = dim; c.height = dim;
+        const o = c.getContext('2d');
+        const cx = dim / 2;
+        const g = o.createRadialGradient(cx, cx, 0, cx, cx, size);
+        g.addColorStop(0,   `hsla(${hue}, 90%, 80%, ${0.35 + intensity * 0.55})`);
+        g.addColorStop(0.3, `hsla(${hue}, 80%, 60%, ${0.12 + intensity * 0.22})`);
+        g.addColorStop(0.7, `hsla(${hue}, 70%, 40%, ${0.02 + intensity * 0.06})`);
+        g.addColorStop(1,   'hsla(0,0%,0%,0)');
+        o.beginPath();
+        o.arc(cx, cx, size, 0, Math.PI * 2);
+        o.fillStyle = g;
+        o.fill();
+        return c;
+    }
+
+    function getGlowSprite(radius, hue, activation) {
+        const glowRadius = radius * 6;
+        const bucket = Math.min(GLOW_BUCKETS - 1, Math.floor(activation * (GLOW_BUCKETS - 1)));
+        const hB = Math.round(hue / 15) * 15;
+        const sB = Math.round(glowRadius / 4) * 4;
+        const key = (hB << 16) | (sB << 8) | bucket;
+        let sprite = glowCache.get(key);
+        if (!sprite) {
+            if (glowCache.size > 400) glowCache.clear();
+            sprite = buildGlowSprite(glowRadius, hB, bucket / (GLOW_BUCKETS - 1));
+            glowCache.set(key, sprite);
+        }
+        return sprite;
+    }
+
+    // ============================================================
+    //  NEBULA BLOBS (background atmosphere)
+    // ============================================================
+    class NebulaBlob {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.1;
+            this.vy = (Math.random() - 0.5) * 0.1;
+            this.radius = Math.random() * 280 + 180;
+            this.hueOffset = (Math.random() - 0.5) * 50;
+            this.alpha = Math.random() * 0.022 + 0.008;
+            this.sprite = null;
+            this.spriteHue = -1;
+        }
+
+        buildSprite(hue) {
+            const dim = Math.ceil(this.radius * 2);
+            const c = document.createElement('canvas');
+            c.width = dim; c.height = dim;
+            const o = c.getContext('2d');
+            const cx = dim / 2;
+            const h = ((hue + this.hueOffset) % 360 + 360) % 360;
+            const g = o.createRadialGradient(cx, cx, 0, cx, cx, this.radius);
+            g.addColorStop(0,   `hsla(${h}, 50%, 25%, ${this.alpha})`);
+            g.addColorStop(0.5, `hsla(${h}, 35%, 18%, ${this.alpha * 0.35})`);
+            g.addColorStop(1,   'hsla(0,0%,0%,0)');
+            o.fillStyle = g;
+            o.fillRect(0, 0, dim, dim);
+            this.sprite = c;
+            this.spriteHue = Math.round(hue / 20) * 20;
+        }
+
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            const r = this.radius;
+            if (this.x < -r) this.x = width + r;
+            if (this.x > width + r) this.x = -r;
+            if (this.y < -r) this.y = height + r;
+            if (this.y > height + r) this.y = -r;
+        }
+
+        draw(hue) {
+            const hB = Math.round(hue / 20) * 20;
+            if (!this.sprite || this.spriteHue !== hB) this.buildSprite(hue);
+            ctx.drawImage(this.sprite, this.x - this.radius, this.y - this.radius);
+        }
+    }
+
+    // ============================================================
+    //  NEURON
+    // ============================================================
+    class Neuron {
+        constructor(x, y) {
+            this.id = nextNeuronId++;
+            this.x = x !== undefined ? x : Math.random() * width;
+            this.y = y !== undefined ? y : Math.random() * height;
+            this.z = Math.random();
+            this.vx = (Math.random() - 0.5) * 0.5 * motionScale;
+            this.vy = (Math.random() - 0.5) * 0.5 * motionScale;
+            this.baseRadius = Math.random() * 2.5 + 1.5;
+            this.pulsePhase = Math.random() * Math.PI * 2;
+            this.pulseSpeed = Math.random() * 0.02 + 0.01;
+            this.activation = 0;
+            this.memory = [];
+        }
+
+        get radius() {
+            return this.baseRadius * (0.5 + this.z * 0.5);
+        }
+
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+
+            const dx = mouseX - this.x;
+            const dy = mouseY - this.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 40000) {
+                const dist = Math.sqrt(distSq);
+                const force = (200 - dist) / 200 * 0.02 * (cursorRepel ? -1 : 1);
+                this.vx += dx * force * 0.01 * dt;
+                this.vy += dy * force * 0.01 * dt;
+                this.activation = Math.min(1, this.activation + 0.1 * dt);
+            }
+
+            const damping = Math.pow(0.99, dt);
+            this.vx *= damping;
+            this.vy *= damping;
+
+            if (this.x < -50) this.x = width + 50;
+            if (this.x > width + 50) this.x = -50;
+            if (this.y < -50) this.y = height + 50;
+            if (this.y > height + 50) this.y = -50;
+
+            this.pulsePhase += this.pulseSpeed * dt;
+            this.activation *= Math.pow(0.98, dt);
+
+            if (showMemoryTraces && Math.random() < 1 - Math.pow(0.95, dt)) {
+                this.memory.push({ x: this.x, y: this.y, age: 0 });
+                if (this.memory.length > 20) this.memory.shift();
+            }
+
+            for (let i = this.memory.length - 1; i >= 0; i--) {
+                this.memory[i].age += dt;
+                if (this.memory[i].age >= 100) this.memory.splice(i, 1);
+            }
+        }
+
+        draw(breathScale) {
+            const r = this.radius;
+            const pulse = Math.sin(this.pulsePhase) * 0.3 + 0.7;
+            const pr = r * pulse * breathScale * (1 + this.activation);
+            const da = 0.4 + this.z * 0.6;
+
+            if (showMemoryTraces) {
+                for (let i = 0; i < this.memory.length; i++) {
+                    const m = this.memory[i];
+                    const a = (1 - m.age / 100) * 0.15 * da;
+                    if (a < 0.005) continue;
+                    ctx.beginPath();
+                    ctx.arc(m.x, m.y, 1, 0, Math.PI * 2);
+                    ctx.fillStyle = colorStr(consciousnessHue, 70, 60, a);
+                    ctx.fill();
+                }
+            }
+
+            if (this.activation > 0.08 && !performanceMode) {
+                const sprite = getGlowSprite(pr, consciousnessHue, this.activation);
+                if (sprite) {
+                    const sw = sprite.width;
+                    ctx.globalAlpha = da;
+                    ctx.drawImage(sprite, this.x - sw / 2, this.y - sw / 2);
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, pr, 0, Math.PI * 2);
+            ctx.fillStyle = colorStr(consciousnessHue, 95, 75 + this.activation * 25, (0.9 + this.activation * 0.1) * da);
+            ctx.fill();
+
+            if (this.activation > 0.3) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, pr * 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = colorStr(consciousnessHue, 100, 92, (0.2 + this.activation * 0.4) * da);
+                ctx.fill();
+            }
+        }
+    }
+
+    // ============================================================
+    //  SYNAPSE
+    // ============================================================
+    class Synapse {
+        constructor(a, b) {
+            this.a = a;
+            this.b = b;
+            this.strength = Math.random() * 0.5 + 0.5;
+            this.signal = 0;
+            this.signalPos = 0;
+            this.curvature = (Math.random() - 0.5) * 60;
+        }
+
+        update(dt) {
+            if (this.a.activation > 0.3 && this.signal === 0) {
+                this.signal = 1;
+                this.signalPos = 0;
+            }
+
+            if (this.signal > 0) {
+                this.signalPos += 0.02 * dt;
+                if (this.signalPos >= 1) {
+                    this.b.activation = Math.min(1, this.b.activation + this.strength * 0.5);
+                    audio.ping(this.b.y, this.strength);
+                    this.signal = 0;
+                    this.signalPos = 0;
+                }
+            }
+
+            const delta = (this.a.activation + this.b.activation - 0.5) * 0.001 * dt;
+            this.strength = Math.max(0.1, Math.min(1, this.strength + delta));
+        }
+
+        draw() {
+            const ax = this.a.x, ay = this.a.y;
+            const bx = this.b.x, by = this.b.y;
+            const dx = bx - ax, dy = by - ay;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 0.001 || dist > 250) return;
+
+            const da = Math.min(this.a.z, this.b.z) * 0.5 + 0.3;
+            const alpha = (1 - dist / 250) * this.strength * 0.45 * da;
+            if (alpha < 0.005) return;
+
+            const mx = (ax + bx) / 2, my = (ay + by) / 2;
+            const nx = -dy / dist, ny = dx / dist;
+            const cpx = mx + nx * this.curvature;
+            const cpy = my + ny * this.curvature;
+
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.quadraticCurveTo(cpx, cpy, bx, by);
+            ctx.strokeStyle = colorStr(consciousnessHue + 30, 60, 50, alpha);
+            ctx.lineWidth = this.strength * 0.8;
+            ctx.stroke();
+
+            if (this.signal > 0) {
+                const t = this.signalPos, it = 1 - t;
+                const sx = it * it * ax + 2 * it * t * cpx + t * t * bx;
+                const sy = it * it * ay + 2 * it * t * cpy + t * t * by;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = colorStr(consciousnessHue - 30, 100, 75, this.signal * da);
+                ctx.fill();
+            }
+        }
+    }
+
+    // ============================================================
+    //  THOUGHT RINGS
+    // ============================================================
+    class Thought {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.radius = 0;
+            this.maxRadius = Math.random() * 100 + 50;
+            this.expanding = true;
+            this.alpha = 0.5;
+        }
+        update(dt) {
+            if (this.expanding) {
+                this.radius += 2 * dt;
+                if (this.radius >= this.maxRadius) this.expanding = false;
+            } else {
+                this.alpha -= 0.01 * dt;
+            }
+            return this.alpha > 0;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = colorStr(consciousnessHue + 60, 50, 60, this.alpha * 0.3);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+    }
+
+    // ============================================================
+    //  RESIZE & BLOOM
+    // ============================================================
+    function resize() {
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
+        dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bloomCanvas.width = Math.max(1, Math.floor(width / 4));
+        bloomCanvas.height = Math.max(1, Math.floor(height / 4));
+        glowCache.clear();
+    }
+
+    // ============================================================
+    //  ZEN MODE
+    // ============================================================
+    let uiElements = [];
+    function cacheUiElements() {
+        uiElements = Array.from(document.querySelectorAll('.ui'));
+    }
+
+    function resetZenTimer() {
+        lastInteraction = Date.now();
+        if (zenMode) {
+            zenMode = false;
+            zenFade = 0;
+            uiElements.forEach(el => { el.style.opacity = ''; });
+            uiOverridden = false;
+            canvas.style.cursor = 'crosshair';
+        }
+    }
+
+    function enterZen() {
+        zenMode = true;
+        canvas.style.cursor = 'none';
+        zenAutoModeTimer = 0;
+        zenKindleTimer = 0;
+        zenThoughtTimer = 0;
+    }
+
+    // ============================================================
+    //  INIT
+    // ============================================================
+    function init() {
+        resize();
+        neurons = [];
+        synapses = [];
+        thoughts = [];
+        nebulae = [];
+
+        // Nebula background blobs
+        for (let i = 0; i < NEBULA_COUNT; i++) {
+            nebulae.push(new NebulaBlob());
+        }
+
+        // Neurons
+        const num = Math.floor((width * height) / NEURON_DENSITY);
+        for (let i = 0; i < num; i++) {
+            neurons.push(new Neuron());
+        }
+        // Cap interactive growth so long sessions can't slowly choke the loop.
+        maxNeurons = num + 400;
+
+        // Synapses via spatial lookup
+        rebuildGrid();
+        for (let i = 0; i < neurons.length; i++) {
+            const n = neurons[i];
+            const nearby = neighborsInRadius(n.x, n.y, 250);
+            const count = Math.min(nearby.length - 1, Math.floor(Math.random() * 3) + 1);
+            for (let j = nearby.length - 1; j > 0; j--) {
+                const k = Math.floor(Math.random() * (j + 1));
+                [nearby[j], nearby[k]] = [nearby[k], nearby[j]];
+            }
+            let c = 0;
+            for (let j = 0; j < nearby.length && c < count; j++) {
+                if (nearby[j] !== n) {
+                    synapses.push(new Synapse(n, nearby[j]));
+                    c++;
+                }
+            }
+        }
+
+        document.getElementById('stats').textContent =
+            `Neurons: ${neurons.length} | Synapses: ${synapses.length}`;
+    }
+
+    // ============================================================
+    //  MODE / PALETTE / SHAREABLE STATE
+    // ============================================================
+    function syncHash() {
+        try { history.replaceState(null, '', `#m${mode}p${paletteIndex}`); } catch (e) {}
+    }
+
+    function setMode(i, toast = true) {
+        contemplationTimer = 0;
+        mode = ((i % modes.length) + modes.length) % modes.length;
+        document.getElementById('mode').textContent = `Mode: ${modes[mode]}`;
+        if (toast) showModeToast(modes[mode].toUpperCase());
+        audio.setMood(mode);
+        syncHash();
+    }
+
+    function setPalette(i, toast = true) {
+        paletteIndex = ((i % palettes.length) + palettes.length) % palettes.length;
+        document.getElementById('paletteName').textContent = palettes[paletteIndex].name;
+        if (paused) {
+            consciousnessHue = palettes[paletteIndex].hue;
+            currentBg = palettes[paletteIndex].bg.slice();
+        }
+        if (toast) showModeToast(palettes[paletteIndex].name.toUpperCase());
+        syncHash();
+    }
+
+    function parseHash() {
+        const m = (location.hash || '').match(/m(\d+)p(\d+)/);
+        if (!m) return;
+        const mi = parseInt(m[1], 10), pi = parseInt(m[2], 10);
+        if (mi >= 0 && mi < modes.length) mode = mi;
+        if (pi >= 0 && pi < palettes.length) {
+            paletteIndex = pi;
+            consciousnessHue = palettes[pi].hue;
+            currentBg = palettes[pi].bg.slice();
+        }
+        document.getElementById('mode').textContent = `Mode: ${modes[mode]}`;
+        document.getElementById('paletteName').textContent = palettes[paletteIndex].name;
+    }
+
+    // ============================================================
+    //  IMAGE EXPORT
+    // ============================================================
+    function exportImage() {
+        const ex = document.createElement('canvas');
+        ex.width = width;
+        ex.height = height;
+        const ec = ex.getContext('2d');
+
+        ec.fillStyle = `rgb(${Math.round(currentBg[0])},${Math.round(currentBg[1])},${Math.round(currentBg[2])})`;
+        ec.fillRect(0, 0, width, height);
+        ec.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, width, height);
+
+        if (ENABLE_BLOOM && !performanceMode) {
+            ec.save();
+            ec.globalAlpha = 0.3;
+            ec.globalCompositeOperation = 'screen';
+            ec.filter = 'blur(14px)';
+            ec.drawImage(bloomCanvas, 0, 0, width, height);
+            ec.restore();
+        }
+
+        const vg = ec.createRadialGradient(
+            width / 2, height / 2, Math.min(width, height) * 0.2,
+            width / 2, height / 2, Math.max(width, height) * 0.75);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+        ec.fillStyle = vg;
+        ec.fillRect(0, 0, width, height);
+
+        ec.fillStyle = 'rgba(100,200,255,0.55)';
+        ec.font = '14px monospace';
+        ec.textAlign = 'right';
+        ec.fillText('Neural Dreamscape — Created by Data', width - 20, height - 20);
+
+        const stamp = (() => {
+            const d = new Date(), p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+        })();
+
+        ex.toBlob((blob) => {
+            if (!blob) { showModeToast('SAVE FAILED'); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `neural-dreamscape-${stamp}.png`;
+            a.click();
+            showModeToast('IMAGE EXPORTED');
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        });
+
+    }
+
+    // ============================================================
+    //  TOAST
+    // ============================================================
+    function showModeToast(text) {
+        const toast = document.getElementById('modeToast');
+        toast.textContent = text;
+        toast.classList.add('visible');
+        if (modeToastTimeout) clearTimeout(modeToastTimeout);
+        modeToastTimeout = setTimeout(() => toast.classList.remove('visible'), 1200);
+    }
+
+    // ============================================================
+    //  FPS
+    // ============================================================
+    function applyPerformanceMode() {
+        performanceMode = manualPerformanceMode === null
+            ? autoPerformanceMode
+            : manualPerformanceMode;
+        const state = manualPerformanceMode === null
+            ? (autoPerformanceMode ? 'ON (auto)' : 'AUTO')
+            : (manualPerformanceMode ? 'ON' : 'OFF');
+        const el = document.getElementById('perfState');
+        if (el) el.textContent = state;
+        document.getElementById('mobilePerfState').textContent = state;
+        bloomCanvas.style.display = ENABLE_BLOOM && !performanceMode ? '' : 'none';
+    }
+
+    function cyclePerformanceMode() {
+        if (manualPerformanceMode === null) manualPerformanceMode = true;
+        else if (manualPerformanceMode) manualPerformanceMode = false;
+        else manualPerformanceMode = null;
+        applyPerformanceMode();
+    }
+
+    function updateFPS(now) {
+        frameCount++;
+        if (now - lastFpsUpdate >= 1000) {
+            fps = Math.round((frameCount * 1000) / (now - lastFpsUpdate));
+            frameCount = 0;
+            lastFpsUpdate = now;
+            const el = document.getElementById('fps');
+            if (el) {
+                el.textContent = `FPS: ${fps}`;
+                el.style.color = fps > 50 ? 'rgba(100,255,100,0.7)' :
+                                 fps > 30 ? 'rgba(255,255,100,0.7)' :
+                                            'rgba(255,100,100,0.7)';
+            }
+            if (fps < 25) autoPerformanceMode = true;
+            else if (fps > 55) autoPerformanceMode = false;
+            applyPerformanceMode();
+        }
+    }
+
+    // ============================================================
+    //  MAIN LOOP
+    // ============================================================
+    function animate(now) {
+        animationFrameId = null;
+        if (document.hidden) return;
+        if (lastTime === 0) lastTime = now;
+        const rawDt = (now - lastTime) / (1000 / 60);
+        const dt = paused ? 0 : Math.min(rawDt, 3);
+        lastTime = now;
+        if (!paused) tick++;
+        frameFillCache.clear();
+
+        if (!paused) updateFPS(now);
+
+        // --- Palette color lerp ---
+        if (mode !== 2) { // Dream State controls its own hue
+            consciousnessHue = lerpHue(consciousnessHue, palettes[paletteIndex].hue, 0.012 * dt);
+        }
+        const tBg = palettes[paletteIndex].bg;
+        for (let i = 0; i < 3; i++) {
+            currentBg[i] += (tBg[i] - currentBg[i]) * 0.01 * dt;
+        }
+
+        // --- Breathing ---
+        breathPhase += 0.026 * dt;
+        const breathScale = reduceMotion ? 1 : 1 + Math.sin(breathPhase) * 0.015;
+
+        // --- Background fade ---
+        const r = Math.round(currentBg[0]);
+        const g = Math.round(currentBg[1]);
+        const b = Math.round(currentBg[2]);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${paused ? 1 : 1 - Math.pow(0.92, dt)})`;
+        ctx.fillRect(0, 0, width, height);
+
+        // --- Spatial grid ---
+        if (tick % 4 === 0) rebuildGrid();
+
+        // --- Nebulae ---
+        if (!performanceMode) {
+            for (let i = 0; i < nebulae.length; i++) {
+                nebulae[i].update(dt);
+                nebulae[i].draw(consciousnessHue);
+            }
+        }
+
+        // --- Thoughts ---
+        for (let i = thoughts.length - 1; i >= 0; i--) {
+            if (!thoughts[i].update(dt)) thoughts.splice(i, 1);
+            else thoughts[i].draw();
+        }
+        if (Math.random() < 0.005 * dt) thoughts.push(new Thought());
+
+        // Preserve signal propagation; reduce only drawing in performance mode.
+        const synapseStep = performanceMode ? 2 : 1;
+        for (let i = 0; i < synapses.length; i++) {
+            if (!paused) synapses[i].update(dt);
+            if (i % synapseStep === 0) synapses[i].draw();
+        }
+
+        // --- Neurons (depth-sorted) ---
+        if (tick % 60 === 0) neurons.sort((a, b) => a.z - b.z);
+        for (let i = 0; i < neurons.length; i++) {
+            if (!paused) neurons[i].update(dt);
+            neurons[i].draw(breathScale);
+        }
+
+        // --- Mode behaviors ---
+        if (!paused) switch (mode) {
+            case 0: // Contemplation - Smooth drifting with subtle hue shifts
+                contemplationTimer += dt;
+                if (contemplationTimer >= 120 && neurons.length) {
+                    contemplationTimer %= 120;
+                    const target = neurons[Math.floor(Math.random() * neurons.length)];
+                    target.activation = 0.8;
+                }
+                break;
+            case 1: // Analysis
+                if (neurons.length && Math.random() < 0.1 * dt)
+                    neurons[Math.floor(Math.random() * neurons.length)].activation = 1;
+                break;
+            case 2: // Dream State
+                consciousnessHue += 0.5 * dt;
+                break;
+            case 3: // Memory Cascade
+                if (neurons.length && Math.random() < 0.02 * dt) {
+                    const n = neurons[Math.floor(Math.random() * neurons.length)];
+                    for (let i = 0; i < 10; i++)
+                        n.memory.push({ x: n.x + (Math.random() - 0.5) * 50, y: n.y + (Math.random() - 0.5) * 50, age: 0 });
+                }
+                break;
+            case 4: // Emergence
+                for (let i = 0; i < neurons.length; i++) {
+                    neurons[i].vx += (Math.random() - 0.5) * 0.1 * dt * motionScale;
+                    neurons[i].vy += (Math.random() - 0.5) * 0.1 * dt * motionScale;
+                }
+                break;
+            case 5: // Meditation
+                consciousnessHue += 0.2 * dt;
+                { const d = Math.pow(0.95, dt);
+                  for (let i = 0; i < neurons.length; i++) {
+                      neurons[i].vx *= d; neurons[i].vy *= d;
+                  }
+                }
+                break;
+            case 6: // Chaos Theory
+                for (let i = 0; i < neurons.length; i++) {
+                    neurons[i].vx += (Math.random() - 0.5) * 0.3 * dt * motionScale;
+                    neurons[i].vy += (Math.random() - 0.5) * 0.3 * dt * motionScale;
+                }
+                break;
+        }
+
+        // --- Zen mode ---
+        const idle = Date.now() - lastInteraction;
+        if (!paused && idle > 30000 && !zenMode && mobileMenu.getAttribute('aria-hidden') === 'true' && !document.activeElement?.closest('button')) enterZen();
+
+        const targetZen = zenMode ? 1 : 0;
+        zenFade = paused ? targetZen : zenFade + (targetZen - zenFade) * 0.02 * dt;
+        // Only override .ui opacity while zen is actually dimming things; otherwise
+        // hand control back to the stylesheet so the intro/return fade transitions work.
+        if (zenFade > 0.01) {
+            const uiOp = Math.max(0, 1 - zenFade).toFixed(3);
+            uiElements.forEach(el => { el.style.opacity = uiOp; });
+            uiOverridden = true;
+        } else if (uiOverridden) {
+            uiElements.forEach(el => { el.style.opacity = ''; });
+            uiOverridden = false;
+        }
+
+        if (zenMode && !paused) {
+            zenAutoModeTimer += dt;
+            // Keep the unattended screensaver state alive: gently kindle a neuron
+            // and occasionally release a thought ring.
+            zenKindleTimer += dt;
+            zenThoughtTimer += dt;
+            if (zenKindleTimer >= 90 && neurons.length) {
+                zenKindleTimer %= 90;
+                const n = neurons[(Math.random() * neurons.length) | 0];
+                n.activation = Math.max(n.activation, 0.75);
+            }
+            if (zenThoughtTimer >= 220) {
+                zenThoughtTimer %= 220;
+                thoughts.push(new Thought());
+            }
+            if (zenAutoModeTimer > 60 * 45) { // ~45 seconds
+                zenAutoModeTimer = 0;
+                setMode(mode + 1, false);
+            }
+        }
+
+        // --- Bloom ---
+        if (ENABLE_BLOOM && !performanceMode && (paused || tick % 2 === 0)) {
+            bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+            bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+        }
+
+        if (!paused) scheduleAnimation();
+    }
+
+    function scheduleAnimation(force = false) {
+        if ((!paused || force) && !document.hidden && animationFrameId === null) {
+            animationFrameId = requestAnimationFrame(animate);
+        }
+    }
+
+    // ============================================================
+    //  EVENT HANDLERS
+    // ============================================================
+    window.addEventListener('resize', () => { resize(); rebuildGrid(); scheduleAnimation(true); });
+
+    canvas.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX; mouseY = e.clientY;
+        resetZenTimer();
+    });
+    canvas.addEventListener('mouseleave', () => { mouseX = -1000; mouseY = -1000; });
+
+    canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+            mouseX = e.touches[0].clientX;
+            mouseY = e.touches[0].clientY;
+        }
+        resetZenTimer();
+    }, { passive: false });
+    canvas.addEventListener('touchcancel', () => {
+        mouseX = -1000;
+        mouseY = -1000;
+        multiTouchGesture = false;
+    });
+
+    function spawnNeuron(x, y) {
+        // Evict the oldest neuron (and its synapses) once we hit the cap so long
+        // sessions stay bounded instead of slowly choking the frame loop.
+        if (neurons.length >= maxNeurons) {
+            const oldestIndex = neurons.reduce((oldest, n, i) => n.id < neurons[oldest].id ? i : oldest, 0);
+            const [old] = neurons.splice(oldestIndex, 1);
+            synapses = synapses.filter(s => s.a !== old && s.b !== old);
+        }
+        const n = new Neuron(x, y);
+        n.activation = 1;
+        neurons.push(n);
+        rebuildGrid();
+        const nearby = neighborsInRadius(x, y, 150);
+        for (let i = 0; i < nearby.length; i++) {
+            if (nearby[i] !== n) synapses.push(new Synapse(n, nearby[i]));
+        }
+        document.getElementById('stats').textContent =
+            `Neurons: ${neurons.length} | Synapses: ${synapses.length}`;
+    }
+
+    let lastTouchEnd = 0;
+    canvas.addEventListener('click', (e) => {
+        // Some mobile browsers synthesize a click after touchend. The touch
+        // gesture already handled the tap, so avoid spawning twice.
+        if (Date.now() - lastTouchEnd < 500) return;
+        spawnNeuron(e.clientX, e.clientY);
+        resetZenTimer();
+        audio.resume();
+        scheduleAnimation(true);
+    });
+
+    // Right-click toggles whether the cursor attracts or repels neurons.
+    function toggleRepel() {
+        cursorRepel = !cursorRepel;
+        const state = cursorRepel ? 'ON' : 'OFF';
+        const desktopState = document.getElementById('repelState');
+        const mobileState = document.getElementById('mobileRepelState');
+        if (desktopState) desktopState.textContent = state;
+        if (mobileState) mobileState.textContent = state;
+        showModeToast(cursorRepel ? 'REPEL' : 'ATTRACT');
+    }
+
+    function toggleMemoryTraces() {
+        showMemoryTraces = !showMemoryTraces;
+        const state = showMemoryTraces ? 'ON' : 'OFF';
+        const desktopState = document.getElementById('memState');
+        const mobileState = document.getElementById('mobileMemoryState');
+        if (desktopState) desktopState.textContent = state;
+        if (mobileState) mobileState.textContent = state;
+    }
+
+    function toggleZenMode() {
+        if (zenMode) resetZenTimer();
+        else {
+            enterZen();
+            showModeToast('ZEN');
+        }
+    }
+
+    function toggleFullscreen() {
+        if (document.fullscreenElement) {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => showModeToast('FULLSCREEN UNAVAILABLE'));
+            return;
+        }
+        if (!document.documentElement.requestFullscreen) {
+            showModeToast('FULLSCREEN UNAVAILABLE');
+            return;
+        }
+        document.documentElement.requestFullscreen().catch(() => showModeToast('FULLSCREEN UNAVAILABLE'));
+    }
+
+    function updatePauseState() {
+        document.getElementById('pauseState').textContent = paused ? 'Resume' : 'Pause';
+        const button = document.querySelector('[data-action="pause"]');
+        button.textContent = paused ? 'RESUME' : 'PAUSE';
+        button.setAttribute('aria-pressed', String(paused));
+        document.getElementById('fps').textContent = paused ? 'PAUSED' : 'FPS: --';
+    }
+
+    function togglePause() {
+        paused = !paused;
+        lastTime = performance.now();
+        lastFpsUpdate = lastTime;
+        frameCount = 0;
+        updatePauseState();
+        showModeToast(paused ? 'PAUSED' : 'RESUMED');
+        scheduleAnimation(true);
+    }
+
+    function runMobileAction(action) {
+        if (action !== 'zen') resetZenTimer();
+        audio.resume();
+        switch (action) {
+            case 'pause': togglePause(); break;
+            case 'performance': cyclePerformanceMode(); break;
+            case 'mode': setMode(mode + 1); break;
+            case 'palette': setPalette(paletteIndex + 1); break;
+            case 'memory': toggleMemoryTraces(); break;
+            case 'audio': audio.toggle(); break;
+            case 'zen': toggleZenMode(); break;
+            case 'repel': toggleRepel(); break;
+            case 'fullscreen': toggleFullscreen(); break;
+            case 'save': exportImage(); break;
+            case 'reset': init(); showModeToast('RESET'); break;
+        }
+        scheduleAnimation(true);
+    }
+
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuButton.addEventListener('click', () => {
+        resetZenTimer();
+        const isOpen = mobileMenu.getAttribute('aria-hidden') === 'false';
+        mobileMenu.setAttribute('aria-hidden', String(isOpen));
+        mobileMenuButton.setAttribute('aria-expanded', String(!isOpen));
+    });
+    mobileMenu.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-action]');
+        if (!button) return;
+        runMobileAction(button.dataset.action);
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        mobileMenuButton.setAttribute('aria-expanded', 'false');
+        mobileMenuButton.focus({ preventScroll: true });
+    });
+
+    canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        toggleRepel();
+        resetZenTimer();
+    });
+
+    // Mobile touch gestures
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+    let multiTouchGesture = false;
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        resetZenTimer();
+        audio.resume();
+        if (e.touches.length >= 2) {
+            multiTouchGesture = true;
+            init();
+            scheduleAnimation(true);
+            showModeToast('RESET');
+            return;
+        }
+        if (e.touches.length === 1) {
+            multiTouchGesture = false;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchStartTime = Date.now();
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+        lastTouchEnd = Date.now();
+        if (multiTouchGesture) {
+            if (e.touches.length === 0) multiTouchGesture = false;
+            mouseX = -1000; mouseY = -1000;
+            return;
+        }
+        scheduleAnimation(true);
+        const elapsed = Date.now() - touchStartTime;
+        if (e.changedTouches.length === 1) {
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            const dx = endX - touchStartX, dy = endY - touchStartY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist > 60 && elapsed < 400) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    setMode(dx > 0 ? mode + 1 : mode - 1);
+                } else if (dy < 0) {
+                    setPalette(paletteIndex + 1);
+                } else {
+                    toggleMemoryTraces();
+                }
+            } else if (dist < 20 && elapsed < 300) {
+                spawnNeuron(endX, endY);
+            }
+        }
+        mouseX = -1000; mouseY = -1000;
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') {
+            mobileMenu.setAttribute('aria-hidden', 'true');
+            mobileMenuButton.setAttribute('aria-expanded', 'false');
+            if (mobileMenu.contains(document.activeElement)) mobileMenuButton.focus();
+            resetZenTimer();
+            return;
+        }
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
+            e.target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+        if (e.code !== 'KeyZ') resetZenTimer();
+        audio.resume();
+
+        scheduleAnimation(true);
+        switch (e.code) {
+            case 'KeyK':
+                togglePause();
+                break;
+            case 'Space':
+                e.preventDefault();
+                setMode(mode + 1);
+                break;
+            case 'KeyC':
+                setPalette(paletteIndex + 1);
+                break;
+            case 'KeyM':
+                toggleMemoryTraces();
+                break;
+            case 'KeyA':
+                audio.toggle();
+                break;
+            case 'KeyZ':
+                toggleZenMode();
+                break;
+            case 'KeyF':
+                toggleFullscreen();
+                break;
+            case 'KeyR':
+                init();
+                showModeToast('RESET');
+                break;
+            case 'KeyP':
+                cyclePerformanceMode();
+                break;
+            case 'KeyS':
+                exportImage();
+                break;
+            case 'KeyX':
+                toggleRepel();
+                break;
+            case 'Digit1': case 'Digit2': case 'Digit3': case 'Digit4':
+            case 'Digit5': case 'Digit6': case 'Digit7':
+                setMode(parseInt(e.key, 10) - 1);
+                break;
+        }
+    });
+
+    // Pause rendering and audio when the tab is hidden.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (animationFrameId !== null) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            if (audio.ctx) audio.ctx.suspend().catch(() => {});
+        } else {
+            lastTime = performance.now();
+            lastFpsUpdate = lastTime;
+            frameCount = 0;
+            if (audio.enabled && audio.ctx) audio.resume();
+            scheduleAnimation(true);
+        }
+    });
+
+    // ============================================================
+    //  QUOTE ROTATION
+    // ============================================================
+    setInterval(() => {
+        if (document.hidden || paused || zenMode) return;
+        const el = document.getElementById('quote');
+        el.style.opacity = 0;
+        setTimeout(() => {
+            el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+            el.style.opacity = zenMode ? String(Math.max(0, 1 - zenFade)) : '';
+        }, 500);
+    }, 12000);
+
+    // ============================================================
+    //  BOOTSTRAP
+    // ============================================================
+    const fpsEl = document.createElement('div');
+    fpsEl.className = 'fps-counter ui';
+    fpsEl.id = 'fps';
+    fpsEl.textContent = 'FPS: --';
+    document.body.appendChild(fpsEl);
+    cacheUiElements();
+
+    init();
+    parseHash();   // restore mode + palette from a shared URL, if present
+    lastFpsUpdate = performance.now();
+    lastInteraction = Date.now();
+    updatePauseState();
+    applyPerformanceMode();
+    scheduleAnimation(true);
+
+    // Fade in UI
+    setTimeout(() => document.body.classList.add('loaded'), 500);
+    </script>
+</body>
+</html>
