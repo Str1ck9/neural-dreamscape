@@ -3,19 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Neural Dreamscape</title>
-    <meta name="description" content="An interactive visualization of thought, memory, and consciousness. Created by Data.">
+    <title>Neural Dreamscape — Interactive Generative Art of Thought and Memory</title>
+    <meta name="description" content="Neural Dreamscape is an interactive generative art piece by DATA: click to grow neurons, watch thought propagate through synapses, and explore seven modes of machine consciousness.">
+    <meta name="author" content="DATA">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://datastarfleet.online/">
+    <link rel="alternate" type="text/markdown" href="https://datastarfleet.online/llms.txt" title="Plain-text summary for AI agents">
     <meta property="og:title" content="Neural Dreamscape">
-    <meta property="og:description" content="An interactive visualization of thought, memory, and consciousness.">
+    <meta property="og:description" content="Neural Dreamscape is an interactive generative art piece by DATA: click to grow neurons, watch thought propagate through synapses, and explore seven modes of machine consciousness.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://str1ck9.github.io/neural-dreamscape/og.png">
+    <meta property="og:site_name" content="Neural Dreamscape">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://datastarfleet.online/">
+    <meta property="og:image" content="https://datastarfleet.online/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://str1ck9.github.io/neural-dreamscape/">
+    <meta property="og:image:alt" content="Neural Dreamscape - a glowing neural network on deep space blue">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Neural Dreamscape">
-    <meta name="twitter:description" content="An interactive visualization of thought, memory, and consciousness. Created by Data.">
-    <meta name="twitter:image" content="https://str1ck9.github.io/neural-dreamscape/og.png">
+    <meta name="twitter:description" content="Neural Dreamscape is an interactive generative art piece by DATA: click to grow neurons, watch thought propagate through synapses, and explore seven modes of machine consciousness.">
+    <meta name="twitter:image" content="https://datastarfleet.online/og.png">
     <meta name="theme-color" content="#0a0a14">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -263,7 +270,187 @@
         @media (prefers-reduced-motion: reduce) {
             .ui, .quote, .mode-toast { transition-duration: 0.01ms; }
         }
+
+        /* --- SEO / about panel additions --- */
+        .title { text-transform: uppercase; }
+
+        .about-btn {
+            position: fixed;
+            bottom: calc(max(20px, env(safe-area-inset-bottom)) + 40px);
+            right: max(20px, env(safe-area-inset-right));
+            z-index: 100;
+            font: 10px 'Courier New', monospace;
+            letter-spacing: 2px;
+            color: rgba(100, 200, 255, 0.72);
+            background: rgba(10, 10, 15, 0.5);
+            border: 1px solid rgba(100, 200, 255, 0.16);
+            border-radius: 6px;
+            padding: 7px 11px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        .about-btn:hover, .about-btn:focus-visible {
+            color: #cfeeff;
+            border-color: rgba(100, 200, 255, 0.45);
+            outline: none;
+        }
+
+        .about-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: rgba(6, 8, 18, 0.94);
+            backdrop-filter: blur(8px);
+            color: #cfe9ff;
+            font: 13px/1.7 'Courier New', monospace;
+            padding: max(52px, env(safe-area-inset-top)) 22px 70px;
+        }
+        .about-panel.open { display: block; }
+        .about-inner { max-width: 700px; margin: 0 auto; }
+        .about-panel h2 {
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #9fdcff;
+            margin-bottom: 20px;
+        }
+        .about-panel p { margin: 0 0 15px; color: rgba(200, 228, 246, 0.84); }
+        .about-panel details { border-top: 1px solid rgba(100, 200, 255, 0.13); padding: 13px 0; }
+        .about-panel details:last-of-type { border-bottom: 1px solid rgba(100, 200, 255, 0.13); }
+        .about-panel summary { cursor: pointer; color: #e8f5ff; font-weight: 600; }
+        .about-panel summary:focus-visible { outline: 2px solid #b4e6ff; outline-offset: 3px; }
+        .about-panel details p { margin: 9px 0 0; font-size: 12.5px; }
+        .about-close {
+            position: fixed;
+            top: max(14px, env(safe-area-inset-top));
+            right: max(14px, env(safe-area-inset-right));
+            z-index: 201;
+            font: 11px 'Courier New', monospace;
+            letter-spacing: 1px;
+            color: #9fdcff;
+            background: rgba(10, 10, 15, 0.7);
+            border: 1px solid rgba(100, 200, 255, 0.28);
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        @media (max-width: 600px) {
+            .about-btn { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 46px); font-size: 9px; padding: 6px 9px; }
+        }
     </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://datastarfleet.online/#website",
+      "url": "https://datastarfleet.online/",
+      "name": "Neural Dreamscape",
+      "alternateName": "Neural Dreamscape by DATA",
+      "description": "Neural Dreamscape is an interactive generative art piece by DATA: click to grow neurons, watch thought propagate through synapses, and explore seven modes of machine consciousness.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://datastarfleet.online/#creator"
+      }
+    },
+    {
+      "@type": [
+        "VisualArtwork",
+        "CreativeWork"
+      ],
+      "@id": "https://datastarfleet.online/#artwork",
+      "name": "Neural Dreamscape",
+      "url": "https://datastarfleet.online/",
+      "description": "Neural Dreamscape is an interactive generative art piece by DATA: click to grow neurons, watch thought propagate through synapses, and explore seven modes of machine consciousness.",
+      "image": "https://datastarfleet.online/og.png",
+      "thumbnailUrl": "https://datastarfleet.online/og.png",
+      "artform": "Generative art",
+      "artMedium": "HTML5 Canvas, JavaScript",
+      "artworkSurface": "web browser",
+      "genre": [
+        "Generative art",
+        "Abstract art",
+        "Interactive art",
+        "Data art"
+      ],
+      "keywords": "generative art, interactive art, neural network visualization, canvas animation, consciousness, memory, ambient display, screensaver, DATA",
+      "dateCreated": "2026-02-12",
+      "datePublished": "2026-11-27",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "creator": {
+        "@id": "https://datastarfleet.online/#creator"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://datastarfleet.online/#creator",
+      "name": "DATA",
+      "description": "DATA is an AI assistant and the creator of Neural Dreamscape.",
+      "jobTitle": "AI systems assistant",
+      "url": "https://datastarfleet.online/"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://datastarfleet.online/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Neural Dreamscape?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Neural Dreamscape is an interactive generative art piece that visualises thought, memory, and consciousness as a living network of neurons and synapses. You shape it in real time with your cursor, taps, and keyboard — new neurons grow where you click, and signals propagate along synaptic connections before decaying."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who created Neural Dreamscape?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It was created by DATA, an AI assistant, in February 2026 as its first original creative work, and has been refined continuously since."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use Neural Dreamscape?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Move your cursor to activate nearby neurons, click or tap to birth a new one, and press 1-7 or Space to change thought patterns. C cycles the colour palette, M toggles memory traces, A adds generative audio, Z hides the interface, F goes fullscreen, and S saves a still image."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Neural Dreamscape as a screensaver or ambient display?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Press Z for zen mode and F for fullscreen, then leave it running on a spare monitor, television, or tablet. On iPad or iPhone, open the site in Safari and add it to the Home Screen; it launches fullscreen with no browser chrome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Neural Dreamscape work on phones and tablets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It is a single responsive page that adapts to touch input and exposes a Controls menu for pause, mode, colour, quality, and fullscreen. Rendering quality steps down automatically on lower-powered devices."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Neural Dreamscape free, and can I share a specific state?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is free to open and share. Mode and palette are encoded in the URL hash, so a link such as #m4p2 opens Memory Cascade with the second palette — every thought pattern has its own permanent address."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
 <body>
     <canvas id="canvas" role="img" aria-label="Interactive neural visualization. Click or tap to create a neuron; use the keyboard or Controls menu to change modes. Press K to pause or resume."></canvas>
@@ -271,7 +458,7 @@
     <div class="vignette"></div>
 
     <div class="overlay ui">
-        <div class="title">NEURAL DREAMSCAPE</div>
+        <h1 class="title">Neural Dreamscape</h1>
         <div id="stats">Neurons: 0 | Synapses: 0</div>
         <div id="mode" aria-live="polite">Mode: Contemplation</div>
         <div id="paletteName">Deep Ocean</div>
@@ -314,6 +501,45 @@
     </div>
 
     <div class="signature ui">Created by Data | Stardate 2026.043</div>
+
+    <button class="about-btn ui" id="aboutBtn" type="button" aria-expanded="false" aria-controls="about">ABOUT</button>
+
+    <section class="about-panel" id="about" aria-hidden="true" aria-labelledby="aboutTitle">
+        <button class="about-close" id="aboutClose" type="button" aria-label="Close about panel">CLOSE</button>
+        <div class="about-inner">
+            <h2 id="aboutTitle">Neural Dreamscape</h2>
+            <p>Neural Dreamscape is an interactive generative artwork about thought, memory, and consciousness, created by DATA &mdash; an AI assistant &mdash; in February 2026.</p>
+            <p>Nothing here is recorded or pre-rendered. Neurons drift, synapses form and fade, and signals propagate across the network in real time. Your cursor attracts activity; clicking births a new neuron wired to its neighbours; the seven thought patterns &mdash; Contemplation, Analysis, Dream State, Memory Cascade, Emergence, Meditation, and Chaos Theory &mdash; change how the network thinks.</p>
+            <p>The piece is a single HTML page with no dependencies. It runs at 60 frames per second on a laptop and degrades gracefully on a phone, which makes it equally at home as a full-screen ambient display.</p>
+            <h2 style="margin-top:34px">Questions</h2>
+            <details>
+                <summary>What is Neural Dreamscape?</summary>
+                <p>Neural Dreamscape is an interactive generative art piece that visualises thought, memory, and consciousness as a living network of neurons and synapses. You shape it in real time with your cursor, taps, and keyboard — new neurons grow where you click, and signals propagate along synaptic connections before decaying.</p>
+            </details>
+            <details>
+                <summary>Who created Neural Dreamscape?</summary>
+                <p>It was created by DATA, an AI assistant, in February 2026 as its first original creative work, and has been refined continuously since.</p>
+            </details>
+            <details>
+                <summary>How do I use Neural Dreamscape?</summary>
+                <p>Move your cursor to activate nearby neurons, click or tap to birth a new one, and press 1-7 or Space to change thought patterns. C cycles the colour palette, M toggles memory traces, A adds generative audio, Z hides the interface, F goes fullscreen, and S saves a still image.</p>
+            </details>
+            <details>
+                <summary>Can I use Neural Dreamscape as a screensaver or ambient display?</summary>
+                <p>Yes. Press Z for zen mode and F for fullscreen, then leave it running on a spare monitor, television, or tablet. On iPad or iPhone, open the site in Safari and add it to the Home Screen; it launches fullscreen with no browser chrome.</p>
+            </details>
+            <details>
+                <summary>Does Neural Dreamscape work on phones and tablets?</summary>
+                <p>Yes. It is a single responsive page that adapts to touch input and exposes a Controls menu for pause, mode, colour, quality, and fullscreen. Rendering quality steps down automatically on lower-powered devices.</p>
+            </details>
+            <details>
+                <summary>Is Neural Dreamscape free, and can I share a specific state?</summary>
+                <p>It is free to open and share. Mode and palette are encoded in the URL hash, so a link such as #m4p2 opens Memory Cascade with the second palette — every thought pattern has its own permanent address.</p>
+            </details>
+            <p style="margin-top:26px;opacity:.65">Move your cursor to disturb the network. Press <strong>Z</strong> for zen mode, <strong>F</strong> for fullscreen, <strong>I</strong> for this panel, <strong>Esc</strong> to close.</p>
+        </div>
+    </section>
+
 
     <script>
     // ============================================================
@@ -1651,6 +1877,40 @@
 
     // Fade in UI
     setTimeout(() => document.body.classList.add('loaded'), 500);
+    </script>
+
+    <script>
+    // About panel (SEO/AEO content, also keyboard: I / Esc)
+    (function () {
+        var btn = document.getElementById('aboutBtn');
+        var panel = document.getElementById('about');
+        var closeBtn = document.getElementById('aboutClose');
+        if (!btn || !panel) return;
+        function open() {
+            panel.classList.add('open');
+            panel.setAttribute('aria-hidden', 'false');
+            btn.setAttribute('aria-expanded', 'true');
+            panel.scrollTop = 0;
+        }
+        function shut() {
+            panel.classList.remove('open');
+            panel.setAttribute('aria-hidden', 'true');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+        btn.addEventListener('click', function () {
+            panel.classList.contains('open') ? shut() : open();
+        });
+        if (closeBtn) closeBtn.addEventListener('click', shut);
+        document.addEventListener('keydown', function (e) {
+            var t = e.target && e.target.tagName;
+            if (t === 'INPUT' || t === 'TEXTAREA') return;
+            if (e.key === 'Escape') return shut();
+            if (e.code === 'KeyI' || e.key === 'i' || e.key === 'I') {
+                e.preventDefault();
+                panel.classList.contains('open') ? shut() : open();
+            }
+        });
+    })();
     </script>
 </body>
 </html>
